@@ -35,4 +35,5 @@ const copyButton=document.createElement('button');copyButton.className='btn';cop
 const focusStyle=document.createElement('style');focusStyle.textContent='.btn:focus-visible,.icon-btn:focus-visible,.sample:focus-visible,.submit:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8b5cf655;outline-offset:2px}';document.head.appendChild(focusStyle);
 try{const saved=JSON.parse(sessionStorage.getItem('upi-session')||'[]');saved.forEach(t=>{session.transactions.push(t);t.fraud?session.fraud++:session.safe++});if(saved.length)update()}catch{};window.setInterval(()=>sessionStorage.setItem('upi-session',JSON.stringify(session.transactions)),1000);
 const originalPush=session.transactions.push.bind(session.transactions);session.transactions.push=(item)=>originalPush({...item,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})});
+const statusText=document.querySelector('.sidebar-bottom small');statusText.textContent='Session active · '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
 </script></body></html>
