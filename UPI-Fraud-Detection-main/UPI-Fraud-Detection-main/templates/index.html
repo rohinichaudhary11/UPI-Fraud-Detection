@@ -31,4 +31,5 @@ form.addEventListener('submit',async e=>{e.preventDefault();errorBox.style.displ
 document.querySelectorAll('.field input').forEach(input=>input.addEventListener('input',()=>{if(errorBox.style.display==='block')errorBox.style.display='none'}));
 form.addEventListener('keydown',event=>{if(event.ctrlKey&&event.key==='Enter'){event.preventDefault();form.requestSubmit()}});
 document.getElementById('form-error').setAttribute('aria-live','assertive');document.querySelector('.table').setAttribute('aria-label','Recent session transactions');
+const copyButton=document.createElement('button');copyButton.className='btn';copyButton.type='button';copyButton.innerHTML='<i data-lucide="copy"></i>Copy result';copyButton.addEventListener('click',async()=>{const text=document.getElementById('result-title').textContent+' — '+document.getElementById('result-probability').textContent;try{await navigator.clipboard.writeText(text);showToast('Result copied to clipboard')}catch{showToast('Copy is unavailable in this browser')}});document.querySelector('.result').append(copyButton);
 </script></body></html>
