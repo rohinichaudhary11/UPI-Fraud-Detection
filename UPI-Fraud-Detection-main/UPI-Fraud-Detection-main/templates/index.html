@@ -37,4 +37,5 @@ try{const saved=JSON.parse(sessionStorage.getItem('upi-session')||'[]');saved.fo
 const originalPush=session.transactions.push.bind(session.transactions);session.transactions.push=(item)=>originalPush({...item,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})});
 const statusText=document.querySelector('.sidebar-bottom small');statusText.textContent='Session active · '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
 document.getElementById('activity-line').setAttribute('aria-label','Session transaction activity chart');document.getElementById('activity-line').setAttribute('role','img');
+const motionStyle=document.createElement('style');motionStyle.textContent='@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}';document.head.appendChild(motionStyle);
 </script></body></html>
