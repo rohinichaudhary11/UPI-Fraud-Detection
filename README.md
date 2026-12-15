@@ -22,6 +22,13 @@ UPI Fraud Detection analyzes transaction details with a trained scikit-learn pip
 
 Digital payment platforms make transactions convenient, but they also increase the need for fast and reliable fraud screening. This project classifies UPI-style transactions as legitimate or fraudulent by combining a serialized machine-learning pipeline with balance-consistency checks.
 
+## 🧭 Before you start
+
+- Use the pinned versions in requirements.txt; the serialized pipeline is version-sensitive.
+- Treat predictions as screening signals for learning and experimentation, not as a final financial decision.
+- Try the live health endpoint before testing the prediction UI when using the deployed app.
+- Keep transaction examples synthetic and never commit real payment data, credentials, or tokens.
+
 ## ✨ Features
 
 - 💳 Predict whether a transaction is fraudulent or legitimate
@@ -184,6 +191,7 @@ If this project is useful to you, consider giving the repository a star and shar
 - [Local setup guide](UPI-Fraud-Detection-main/UPI-Fraud-Detection-main/LOCAL_SETUP.md)
 - [Dependency reference](UPI-Fraud-Detection-main/UPI-Fraud-Detection-main/requirements.txt)
 - [Project walkthrough](https://www.youtube.com/watch?v=Zj5BvuGiDOg&t=1352s)
+- [API examples and troubleshooting](docs/API_EXAMPLES.md)
 
 ---
 
