@@ -1,0 +1,23 @@
+# Local validation checklist
+
+Use this short checklist before sharing a change or demo.
+
+## Environment
+
+- [ ] Python 3.11 is selected.
+- [ ] Dependencies are installed from the pinned requirements.txt.
+- [ ] No secrets, real transaction records, or generated private artifacts are staged for commit.
+
+## Application
+
+- [ ] python app.py starts without an import or model-loading error.
+- [ ] GET /health responds successfully.
+- [ ] The browser form accepts a valid synthetic transaction.
+- [ ] Missing, negative, malformed, and non-finite values are rejected clearly.
+- [ ] The JSON response contains a decision and probability.
+
+## Documentation
+
+- [ ] Any endpoint or setup change is reflected in the README.
+- [ ] Examples use synthetic values.
+- [ ] Pinned dependency versions remain unchanged unless the change is explicitly about dependency maintenance.
