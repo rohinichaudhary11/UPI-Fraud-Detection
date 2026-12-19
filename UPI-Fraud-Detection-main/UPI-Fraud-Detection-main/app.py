@@ -130,7 +130,8 @@ def compute_features_and_values(payload: dict):
         "type_TRANSFER": type_TRANSFER
     }
 
-    X = pd.DataFrame([features], columns=pipe.feature_names_in_)
+    feature_names = MODEL_FEATURES or EXPECTED_FEATURES
+    X = pd.DataFrame([features], columns=feature_names)
     return X, vals
 
 
