@@ -21,6 +21,14 @@ try:
 except (OSError, ValueError, ImportError) as exc:
     raise RuntimeError(f"Could not load fraud model at {MODEL_PATH}: {exc}") from exc
 
+EXPECTED_FEATURES = (
+    "amount", "oldbalanceOrg", "newbalanceOrig", "oldbalanceDest",
+    "newbalanceDest", "hour", "is_night", "amount_ratio",
+    "sender_balance_change", "receiver_balance_change", "orig_balance_zero",
+    "dest_balance_zero", "type_TRANSFER",
+)
+MODEL_FEATURES = tuple(getattr(pipe, "feature_names_in_", ()))
+
 
 # ---------------------------------------------------------
 # Feature computation
