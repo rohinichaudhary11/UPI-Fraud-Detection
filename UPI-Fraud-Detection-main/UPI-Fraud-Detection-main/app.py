@@ -71,8 +71,22 @@ def compute_features_and_values(payload: dict):
     if min(oldbalanceOrg, newbalanceOrig, oldbalanceDest, newbalanceDest) < 0:
         raise ValueError("Balances cannot be negative.")
 
-    # Use UTC so development and deployment hosts derive the same timezone.
-    hour = datetime.now(timezone.utc).hour
+    # Dataset time is represented as an hour-of-day (step % 24). Allow callers
+    # with event time to supply `hour`; otherwise retain a UTC fallback.
+    if "hour" in payload and "step" in payload:
+        raise ValueError("Provide either hour or step, not both.")
+    if "hour" in payload:
+        hour_value = payload["hour"]
+    elif "step" in payload:
+        step_value = payload["step"]
+        if isinstance(step_value, bool) or not isinstance(step_value, (int, float)) or not isfinite(step_value) or not float(step_value).is_integer() or step_value < 0:
+            raise ValueError("Step must be a non-negative whole number.")
+        hour_value = int(step_value) % 24
+    else:
+        hour_value = datetime.now(timezone.utc).hour
+    if isinstance(hour_value, bool) or not isinstance(hour_value, (int, float)) or not isfinite(hour_value) or not float(hour_value).is_integer() or not 0 <= hour_value <= 23:
+        raise ValueError("Hour must be a whole number from 0 to 23.")
+    hour = int(hour_value)
     is_night = 1 if hour < 6 else 0
     amount_ratio = amount / (oldbalanceOrg + 1.0)
 
