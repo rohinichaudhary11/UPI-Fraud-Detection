@@ -13,8 +13,13 @@ from datetime import datetime
 app = Flask(__name__)
 PROJECT_DIR = Path(__file__).resolve().parent
 
-# Load ML pipeline
-pipe = joblib.load(PROJECT_DIR / "model" / "fraud_pipeline.pkl")
+# Load the pipeline once at startup and fail with a useful message when the
+# serialized artifact is missing or incompatible with the pinned dependencies.
+MODEL_PATH = PROJECT_DIR / "model" / "fraud_pipeline.pkl"
+try:
+    pipe = joblib.load(MODEL_PATH)
+except (OSError, ValueError, ImportError) as exc:
+    raise RuntimeError(f"Could not load fraud model at {MODEL_PATH}: {exc}") from exc
 
 
 # ---------------------------------------------------------
