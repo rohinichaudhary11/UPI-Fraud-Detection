@@ -27,6 +27,24 @@ curl -X POST http://127.0.0.1:5000/predict \
 
 The prediction response includes the fraud decision, estimated probability, balance-rule status, an explanation when a rule is triggered, and the derived features used for inference.
 
+### Supplying transaction time
+
+The training data represents time as hourly `step` values. For reproducible inference, callers may optionally provide either `hour` (an integer from `0` through `23`) or a non-negative whole-number `step`; the service derives `hour` as `step % 24`. Do not send both. If neither is provided, the service uses the current UTC hour, which is a fallback and may not match the transaction's actual time.
+
+```json
+{
+  "type": "TRANSFER",
+  "amount": 100,
+  "oldbalanceOrg": 500,
+  "newbalanceOrig": 400,
+  "oldbalanceDest": 200,
+  "newbalanceDest": 300,
+  "step": 25
+}
+```
+
+This example derives `hour: 1` and `is_night: 1`.
+
 ## Common checks
 
 - Confirm that all six transaction fields are present.
