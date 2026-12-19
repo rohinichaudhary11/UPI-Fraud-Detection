@@ -236,6 +236,8 @@ def predict():
         if fraud_index is None:
             raise RuntimeError("The loaded model does not expose a fraud class (1).")
         proba = float(probabilities[fraud_index])
+        if not isfinite(proba) or not 0 <= proba <= 1:
+            raise RuntimeError("The model returned an invalid probability.")
 
         return jsonify({
             "is_fraud": pred,
