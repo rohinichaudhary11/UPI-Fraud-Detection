@@ -230,7 +230,12 @@ def predict():
 
         # ML prediction
         pred = int(pipe.predict(X)[0])
-        proba = float(pipe.predict_proba(X)[0][1])
+        probabilities = pipe.predict_proba(X)[0]
+        classes = list(getattr(pipe, "classes_", (0, 1)))
+        fraud_index = classes.index(1) if 1 in classes else None
+        if fraud_index is None:
+            raise RuntimeError("The loaded model does not expose a fraud class (1).")
+        proba = float(probabilities[fraud_index])
 
         return jsonify({
             "is_fraud": pred,
