@@ -201,7 +201,8 @@ def home():
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "ok", "model_loaded": pipe is not None})
+    model_loaded = pipe is not None and callable(getattr(pipe, "predict", None))
+    return jsonify({"status": "ok" if model_loaded else "unavailable", "model_loaded": model_loaded}), (200 if model_loaded else 503)
 
 
 @app.route("/predict", methods=["POST"])
