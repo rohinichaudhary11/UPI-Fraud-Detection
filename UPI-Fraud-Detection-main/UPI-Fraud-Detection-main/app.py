@@ -28,6 +28,11 @@ EXPECTED_FEATURES = (
     "dest_balance_zero", "type_TRANSFER",
 )
 MODEL_FEATURES = tuple(getattr(pipe, "feature_names_in_", ()))
+if MODEL_FEATURES and MODEL_FEATURES != EXPECTED_FEATURES:
+    raise RuntimeError(
+        "The loaded fraud model expects a different feature schema. "
+        "Use the model artifact and pinned requirements shipped with this project."
+    )
 
 
 # ---------------------------------------------------------
