@@ -8,7 +8,7 @@ import webbrowser
 from flask import Flask, request, jsonify, render_template
 import joblib
 import pandas as pd
-from datetime import datetime
+from datetime import datetime, timezone
 
 app = Flask(__name__)
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -71,8 +71,8 @@ def compute_features_and_values(payload: dict):
     if min(oldbalanceOrg, newbalanceOrig, oldbalanceDest, newbalanceDest) < 0:
         raise ValueError("Balances cannot be negative.")
 
-    # Using server time
-    hour = datetime.now().hour
+    # Use UTC so development and deployment hosts derive the same timezone.
+    hour = datetime.now(timezone.utc).hour
     is_night = 1 if hour < 6 else 0
     amount_ratio = amount / (oldbalanceOrg + 1.0)
 
