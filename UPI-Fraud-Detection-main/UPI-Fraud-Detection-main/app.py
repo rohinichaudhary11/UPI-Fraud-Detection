@@ -247,8 +247,11 @@ def predict():
             "features": vals
         })
 
-    except Exception as exc:
+    except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
+    except Exception:
+        app.logger.exception("Prediction failed")
+        return jsonify({"error": "Prediction could not be completed."}), 500
 
 
 # ---------------------------------------------------------
