@@ -207,6 +207,8 @@ def health():
 
 @app.route("/predict", methods=["POST"])
 def predict():
+    if not request.is_json:
+        return jsonify({"error": "Content-Type must be application/json."}), 415
     try:
         payload = request.get_json(silent=True)
         if payload is None:
