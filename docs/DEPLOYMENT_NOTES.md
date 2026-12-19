@@ -18,3 +18,7 @@ The project is configured for a small Render deployment through render.yaml. The
 - Record the deployment date and dependency versions used for the demo.
 
 Never place API keys, credentials, private datasets, or customer transaction data in the repository or in public issue reports.
+
+The Flask development server reads `HOST` and `PORT` environment variables (defaulting to `127.0.0.1:5000`). Production deployments should continue to use the configured WSGI server and bind it to the platform-provided port.
+
+The Flask development server reads `HOST` and `PORT` environment variables (defaulting to `127.0.0.1:5000`). Production deployments should continue to use the configured WSGI server and bind it to the platform-provided port.

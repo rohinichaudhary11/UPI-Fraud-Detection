@@ -15,6 +15,12 @@ Use this short checklist before sharing a change or demo.
 - [ ] The browser form accepts a valid synthetic transaction.
 - [ ] Missing, negative, malformed, and non-finite values are rejected clearly.
 - [ ] The JSON response contains a decision and probability.
+- [ ] `/health` reports `model_loaded: true` after startup.
+- [ ] A request using `hour` or `step` reports the expected derived hour.
+- [ ] Requests with a non-JSON content type receive `415`; invalid values receive `400`.
+- [ ] `/health` reports `model_loaded: true` after startup.
+- [ ] A request using `hour` or `step` reports the expected derived hour.
+- [ ] Requests with a non-JSON content type receive `415`; invalid values receive `400`.
 
 ## Documentation
 

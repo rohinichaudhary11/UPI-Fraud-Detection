@@ -10,6 +10,10 @@ The application loads a serialized scikit-learn pipeline and combines its output
 - rule_reason provides the human-readable explanation when available.
 - Derived fields show the normalized values supplied to model inference.
 
+## Transaction time
+
+The training dataset encodes time in hourly steps. Send `hour` (0–23) or `step` (a non-negative integer; converted to `step % 24`) for event-time inference. These fields are optional for backward compatibility. When absent, the API uses the current UTC hour; that fallback describes prediction time rather than necessarily the event time, so provide the original event time when available. `hour` and `step` cannot be combined in one request.
+
 ## Important limitations
 
 Predictions depend on the training data and the serialized pipeline. They may not generalize to new payment products, customer populations, or fraud patterns. This repository is intended for education and experimentation, not for making unsupervised financial, account, or law-enforcement decisions.
