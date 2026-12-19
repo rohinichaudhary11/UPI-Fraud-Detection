@@ -45,6 +45,13 @@ The training data represents time as hourly `step` values. For reproducible infe
 
 This example derives `hour: 1` and `is_night: 1`.
 
+### Error responses
+
+- `400` — malformed or invalid transaction fields.
+- `415` — request is not sent as `application/json`.
+- `500` — inference failed; details are recorded in the server log rather than returned to the caller.
+- `/health` returns `503` if the model is unavailable.
+
 ## Common checks
 
 - Confirm that all six transaction fields are present.
