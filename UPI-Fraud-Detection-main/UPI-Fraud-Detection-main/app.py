@@ -2,6 +2,7 @@
 from pathlib import Path
 from math import isfinite
 import os
+import json
 from threading import Timer
 import webbrowser
 
@@ -16,6 +17,7 @@ PROJECT_DIR = Path(__file__).resolve().parent
 # Load the pipeline once at startup and fail with a useful message when the
 # serialized artifact is missing or incompatible with the pinned dependencies.
 MODEL_PATH = PROJECT_DIR / "model" / "fraud_pipeline.pkl"
+METRICS_PATH = PROJECT_DIR / "model" / "evaluation.json"
 try:
     pipe = joblib.load(MODEL_PATH)
 except (OSError, ValueError, ImportError) as exc:
@@ -33,6 +35,16 @@ if MODEL_FEATURES and MODEL_FEATURES != EXPECTED_FEATURES:
         "The loaded fraud model expects a different feature schema. "
         "Use the model artifact and pinned requirements shipped with this project."
     )
+try:
+    evaluation = json.loads(METRICS_PATH.read_text(encoding="utf-8"))
+    FRAUD_THRESHOLD = float(evaluation.get("selected_threshold", 0.5))
+    if not isfinite(FRAUD_THRESHOLD) or not 0 <= FRAUD_THRESHOLD <= 1:
+        raise ValueError("threshold outside [0, 1]")
+except FileNotFoundError:
+    evaluation = {}
+    FRAUD_THRESHOLD = float(os.environ.get("FRAUD_THRESHOLD", "0.5"))
+except (OSError, ValueError, json.JSONDecodeError) as exc:
+    raise RuntimeError(f"Could not read model evaluation metadata: {exc}") from exc
 
 
 # ---------------------------------------------------------
@@ -205,6 +217,15 @@ def health():
     return jsonify({"status": "ok" if model_loaded else "unavailable", "model_loaded": model_loaded}), (200 if model_loaded else 503)
 
 
+@app.route("/metrics")
+def model_metrics():
+    """Expose offline validation/test diagnostics, never live transaction labels."""
+    if not evaluation:
+        return jsonify({"available": False, "message": "Run train_model.py to generate evaluation metrics."})
+    return jsonify({"available": True, "selected_model": evaluation.get("selected_model"),
+                    "threshold": FRAUD_THRESHOLD, "metrics": evaluation.get("models", {})})
+
+
 @app.route("/predict", methods=["POST"])
 def predict():
     if not request.is_json:
@@ -229,7 +250,6 @@ def predict():
             })
 
         # ML prediction
-        pred = int(pipe.predict(X)[0])
         probabilities = pipe.predict_proba(X)[0]
         classes = list(getattr(pipe, "classes_", (0, 1)))
         fraud_index = classes.index(1) if 1 in classes else None
@@ -238,10 +258,13 @@ def predict():
         proba = float(probabilities[fraud_index])
         if not isfinite(proba) or not 0 <= proba <= 1:
             raise RuntimeError("The model returned an invalid probability.")
+        pred = int(proba >= FRAUD_THRESHOLD)
 
         return jsonify({
             "is_fraud": pred,
             "probability": round(proba, 6),
+            "threshold": FRAUD_THRESHOLD,
+            "explanation": "Fraud-risk score meets the configured review threshold." if pred else "Fraud-risk score is below the configured review threshold.",
             "rule_flagged": False,
             "rule_reason": "",
             "features": vals
