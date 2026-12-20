@@ -16,6 +16,9 @@ Use this short checklist before sharing a change or demo.
 - [ ] Missing, negative, malformed, and non-finite values are rejected clearly.
 - [ ] The JSON response contains a decision and probability.
 - [ ] `/health` reports `model_loaded: true` after startup.
+- [ ] `/metrics` returns offline test diagnostics after running `train_model.py` (or an unavailable message when no evaluation report has been generated).
+- [ ] `python -m unittest discover -s tests -v` passes in the pinned Python 3.11 environment.
+- [ ] Training reports include confusion matrix, precision, recall, F1, ROC-AUC, and average precision.
 - [ ] A request using `hour` or `step` reports the expected derived hour.
 - [ ] Requests with a non-JSON content type receive `415`; invalid values receive `400`.
 - [ ] `/health` reports `model_loaded: true` after startup.
