@@ -6,9 +6,13 @@ The application loads a serialized scikit-learn pipeline and combines its output
 
 - is_fraud is the application decision for the submitted transaction.
 - probability is the estimated fraud probability returned by the pipeline.
+- threshold is the probability cutoff used for the application decision (0.5 until training evaluation metadata is available).
+- explanation describes whether the score met that cutoff; it does not claim a causal feature attribution.
 - rule_flagged indicates whether a balance-consistency rule was triggered.
 - rule_reason provides the human-readable explanation when available.
 - Derived fields show the normalized values supplied to model inference.
+
+Offline model metrics are available at `GET /metrics` after running the documented training workflow. They include test-set classification and ranking metrics and should be interpreted with the validation-selected threshold; they are not metrics from live browser-session predictions.
 
 ## Transaction time
 
