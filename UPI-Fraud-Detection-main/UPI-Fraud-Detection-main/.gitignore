@@ -1,5 +1,6 @@
 .runtime-packages/
 .venv/
+.venv*/
 .python311/
 __pycache__/
 *.py[cod]
