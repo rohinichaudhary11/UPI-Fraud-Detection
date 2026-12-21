@@ -1,251 +1,39 @@
-\# 💳 UPI Fraud Detection System using Machine Learning
+# RupeeShield
 
+RupeeShield is an educational UPI transaction risk-analysis dashboard. It combines the repository's bundled scikit-learn pipeline with transparent balance-consistency rules and a Django-powered interface.
 
+## What it includes
 
-An end-to-end \*\*AI-powered UPI Fraud Detection System\*\* built using \*\*Python, Flask, Scikit-learn, and Machine Learning\*\*. The application predicts whether a \*\*UPI (Unified Payments Interface) transaction\*\* is \*\*legitimate or fraudulent\*\* based on transaction attributes, helping identify suspicious financial activities in real time.
+- Transaction risk prediction for `PAYMENT` and `TRANSFER` examples.
+- A risk probability, rule flag, and short explanation for each analysis.
+- A responsive dashboard with session-isolated history, search/filter, theme toggle, and CSV export.
+- Django Admin access to review stored demo analyses.
+- JSON endpoints at `/health`, `/predict`, and `/api/transactions`.
 
+> **Educational demo:** RupeeShield is not a bank decision system and must not be used to authorize or block real payments. Use synthetic transaction data only. Session isolation is a demo convenience, not an identity or production-grade access-control system.
 
+## Local setup
 
-\---
+The model artifact was serialized with scikit-learn 1.2.2. Use Python 3.11 and the included pinned ML dependencies.
 
-
-
-\# 📖 Project Overview
-
-
-
-Digital payment platforms have transformed the way financial transactions are performed, but they have also increased the risk of fraudulent activities. Detecting fraudulent transactions quickly is critical for minimizing financial losses and improving user trust.
-
-
-
-This project leverages \*\*Machine Learning\*\* to analyze transaction data and classify UPI transactions as either \*\*Fraudulent\*\* or \*\*Legitimate\*\*. Users can enter transaction details through a simple web interface, and the trained model instantly predicts the likelihood of fraud.
-
-
-
-\---
-
-
-
-\# 🎬 Project Demonstration
-
-
-
-Watch the complete project walkthrough on YouTube:
-
-
-
-\*\*https://www.youtube.com/watch?v=Zj5BvuGiDOg\&t=1352s\*\*
-
-
-
-\---
-
-
-
-\# ✨ Features
-
-
-
-\* 💳 Predict whether a UPI transaction is fraudulent or legitimate
-
-\* 🤖 Machine Learning-based fraud detection
-
-\* ⚡ Instant predictions
-
-\* 🌐 User-friendly Flask web interface
-
-\* 📊 Real-time transaction analysis
-
-\* 💻 Easy local setup and deployment
-
-\* ☁️ Ready for cloud deployment
-
-
-
-\---
-
-
-
-\# 🏗️ Prediction Workflow
-
-
-
-```text
-
-&#x20;             Transaction Details
-
-&#x20;                     │
-
-&#x20;                     ▼
-
-&#x20;             Data Preprocessing
-
-&#x20;                     │
-
-&#x20;                     ▼
-
-&#x20;         Trained Machine Learning Model
-
-&#x20;                     │
-
-&#x20;                     ▼
-
-&#x20;       Fraud Probability Prediction
-
-&#x20;                     │
-
-&#x20;                     ▼
-
-&#x20;     Legitimate Transaction / Fraud
-
+```powershell
+cd UPI-Fraud-Detection-main/UPI-Fraud-Detection-main
+py -3.11 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe manage.py migrate
+.venv\Scripts\python.exe manage.py runserver
 ```
 
+Open <http://127.0.0.1:8000>. On Windows, `run_local.bat` performs the migrations and starts the development server.
 
+## API
 
-\---
+`POST /predict` accepts JSON with `type`, `amount`, `oldbalanceOrg`, `newbalanceOrig`, `oldbalanceDest`, and `newbalanceDest`. Optional event time can be provided as either an integer `hour` from 0–23 or a non-negative whole-number `step` (not both). Successful responses retain the original contract: `is_fraud`, `probability`, `rule_flagged`, `rule_reason`, and computed `features`.
 
+`GET /api/transactions` returns the latest 100 analyses for the current browser session. `DELETE /api/transactions` clears only that session's history and requires Django's CSRF token. `/health` checks whether the bundled model can be loaded.
 
+## Deployment
 
-\# 🛠️ Technology Stack
+Render configuration is in the repository-root `render.yaml`. It runs migrations before Gunicorn, serves static files with WhiteNoise, and supports PostgreSQL through `DATABASE_URL`. For another host, install `requirements.txt`, set a unique `DJANGO_SECRET_KEY`, set `DJANGO_ALLOWED_HOSTS`, run `python manage.py migrate`, and launch `gunicorn rupeeshield.wsgi:application`.
 
-
-
-\## Backend
-
-
-
-\* Python
-
-\* Flask
-
-\* NumPy
-
-\* Pandas
-
-
-
-\## Machine Learning
-
-
-
-\* Scikit-learn
-
-\* Supervised Machine Learning
-
-\* Classification Algorithms
-
-
-
-\## Frontend
-
-
-
-\* HTML5
-
-\* CSS3
-
-\* JavaScript
-
-
-
-\---
-
-
-
-\# 📂 Project Structure
-
-
-
-```text
-
-UPI-Fraud-Detection/
-
-│
-
-├── static/
-
-├── templates/
-
-├── model/
-
-├── app.py
-
-├── requirements.txt
-
-├── README.md
-
-└── ...
-
-```
-
-
-
-\---
-
-
-
-
-\# 🔮 Future Enhancements
-
-
-
-\* Fraud risk score instead of binary prediction
-
-\* Explainable AI for feature importance
-
-\* Real-time transaction monitoring
-
-\* REST API support
-
-\* Dashboard with fraud analytics
-
-\* User authentication and transaction history
-
-\* Docker support
-
-\* Cloud deployment (AWS, Azure, GCP)
-
-\* Integration with payment gateways
-
-
-
-\---
-
-
-
-\# 🤝 Contributions
-
-
-
-Contributions, feature requests, and improvements are welcome. Feel free to fork the repository and submit a Pull Request.
-
-
-
-\---
-
-
-
-\# 👨‍💻 Author
-
-
-
-\*\*Mandeep Kharb\*\*
-
-
-
-If you found this project useful, consider giving it a ⭐ on GitHub.
-
-
-
-\---
-
-
-
-\# 📄 License
-
-
-
-This project is intended for educational, research, and learning purposes. It is not intended to replace production-grade fraud detection systems used by financial institutions.
-
-
-
+See [deployment notes](../../docs/DEPLOYMENT_NOTES.md), [API examples](../../docs/API_EXAMPLES.md), and [security and privacy notes](../../docs/SECURITY_AND_PRIVACY.md).
