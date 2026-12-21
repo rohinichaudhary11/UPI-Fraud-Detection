@@ -17,7 +17,9 @@ if not exist ".venv\Scripts\python.exe" (
   if errorlevel 1 goto setup_failed
 )
 set "OPEN_BROWSER=1"
-".venv\Scripts\python.exe" app.py
+".venv\Scripts\python.exe" manage.py migrate
+if errorlevel 1 goto setup_failed
+".venv\Scripts\python.exe" manage.py runserver 127.0.0.1:8000
 exit /b %errorlevel%
 
 :setup_failed
