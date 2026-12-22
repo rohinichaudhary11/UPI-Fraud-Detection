@@ -6,6 +6,14 @@ The runnable Django project is in [`UPI-Fraud-Detection-main/UPI-Fraud-Detection
 
 > Use synthetic data only. This project is for learning and is not suitable for real payment decisions.
 
+## Technology stack
+
+- **Backend:** Python 3.11 and Django 5.2.
+- **Fraud detection:** the bundled scikit-learn 1.2.2 model, with transparent transaction balance-consistency rules.
+- **Frontend:** Django templates, HTML, CSS, JavaScript, Inter typography, and Lucide icons.
+- **Data storage:** SQLite for local development; PostgreSQL can be configured with `DATABASE_URL`.
+- **Deployment:** Render, Gunicorn, and WhiteNoise for production static files.
+
 ## Quick start
 
 ```powershell
