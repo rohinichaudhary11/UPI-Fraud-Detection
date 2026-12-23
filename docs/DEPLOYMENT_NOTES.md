@@ -4,7 +4,7 @@ RupeeShield is configured for a small Render deployment through the repository-r
 
 ## Pre-deploy review
 
-1. Confirm the build uses the nested project requirements and the start command runs migrations then launches `rupeeshield.wsgi:application`.
+1. Confirm the build uses the nested project requirements, runs `python manage.py collectstatic --noinput`, and the start command runs migrations then launches `rupeeshield.wsgi:application`.
 2. Confirm the bundled model file is present at `model/fraud_pipeline.pkl`.
 3. Verify `/health` reports model readiness after deployment.
 4. Exercise `/predict` with synthetic data only.

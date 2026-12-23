@@ -1,0 +1,29 @@
+<section class="card panel batch-panel" id="batch-analysis" aria-labelledby="batch-title">
+  <div class="panel-head batch-head">
+    <div>
+      <h3 id="batch-title">Batch CSV analysis</h3>
+      <p>Score up to 100 transactions in one upload. Invalid rows are reported individually.</p>
+    </div>
+    <button class="btn" type="button" id="batch-template">Download CSV template</button>
+  </div>
+  <div class="batch-layout">
+    <label class="batch-file" for="batch-file">
+      <span class="batch-file-icon" aria-hidden="true">↑</span>
+      <span><strong id="batch-file-name">Choose a CSV file</strong><small>CSV only · up to 1 MB</small></span>
+      <input id="batch-file" type="file" accept=".csv,text/csv">
+    </label>
+    <button class="btn primary batch-submit" id="batch-submit" type="button" disabled>Analyze CSV</button>
+  </div>
+  <p class="batch-schema">Required columns: <code>type</code>, <code>amount</code>, <code>oldbalanceOrg</code>, <code>newbalanceOrig</code>, <code>oldbalanceDest</code>, <code>newbalanceDest</code>. Optional: <code>hour</code> or <code>step</code>.</p>
+  <p class="batch-status" id="batch-status" role="status" aria-live="polite">Only transaction fields are processed; other columns are ignored.</p>
+  <div class="batch-results" id="batch-results" hidden>
+    <div class="batch-summary" id="batch-summary" aria-live="polite"></div>
+    <div class="table-wrap">
+      <table class="table" aria-label="Batch analysis results">
+        <thead><tr><th>CSV row</th><th>Type</th><th>Amount</th><th>Assessment</th><th>Probability</th><th>Details</th></tr></thead>
+        <tbody id="batch-result-rows"></tbody>
+      </table>
+    </div>
+    <button class="btn batch-export" type="button" id="batch-export">Download results CSV</button>
+  </div>
+</section>

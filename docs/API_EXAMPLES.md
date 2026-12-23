@@ -33,12 +33,26 @@ Optional transaction time can be supplied as `hour` (integer 0–23) or non-nega
 
 `GET /api/transactions` returns summary metrics and up to 100 recent analyses for the current session. `DELETE /api/transactions` clears that session's history and requires CSRF protection.
 
+## Analyze a CSV batch
+
+The dashboard offers a downloadable CSV template. The same endpoint can be used from a command line:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/batch-predict \
+  -H "X-CSRFToken: <csrftoken cookie value>" \
+  -b "csrftoken=<csrftoken cookie value>" \
+  -F "file=@transactions.csv"
+```
+
+The CSV requires `type`, `amount`, `oldbalanceOrg`, `newbalanceOrig`, `oldbalanceDest`, and `newbalanceDest`. Optional event time is `hour` (0–23) or `step` (non-negative whole number), but not both on a row. Up to 100 transaction rows and 1 MB are accepted. Each response result includes its CSV row number; invalid rows include an `error`, while valid predictions are saved to the current session. Other columns are ignored.
+
 ### Error responses
 
 - `400` — malformed JSON or invalid transaction fields.
 - `403` — CSRF check failed for a browser/session write.
-- `415` — request is not sent as `application/json`.
+- `415` — unsupported content type for a JSON prediction or CSV upload.
+- `413` — uploaded CSV exceeds the 1 MB limit.
 - `500` — inference failed; details are recorded in the server log.
-- `/health` returns `503` if the model is unavailable.
+- `/health` or batch inference returns `503` if the model is unavailable.
 
 These examples are for development and education only. Do not send real customer or payment information to an unprotected local or demo deployment.

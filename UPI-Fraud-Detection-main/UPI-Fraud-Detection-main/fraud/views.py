@@ -1,3 +1,5 @@
+import csv
+import io
 import json
 import logging
 from decimal import Decimal
@@ -12,6 +14,13 @@ from .models import TransactionAnalysis
 from .services import analyze, get_model
 
 logger = logging.getLogger(__name__)
+
+MAX_BATCH_FILE_BYTES = 1_000_000
+MAX_BATCH_ROWS = 100
+BATCH_REQUIRED_FIELDS = (
+    "type", "amount", "oldbalanceOrg", "newbalanceOrig",
+    "oldbalanceDest", "newbalanceDest",
+)
 
 
 @require_GET
@@ -56,6 +65,113 @@ def predict(request):
         rule_flagged=result["rule_flagged"], rule_reason=result["rule_reason"],
     )
     return JsonResponse(result)
+
+
+@require_POST
+def batch_predict(request):
+    if request.content_type != "multipart/form-data":
+        return JsonResponse({"error": "Upload a CSV file as multipart form data."}, status=415)
+    uploaded_file = request.FILES.get("file")
+    if uploaded_file is None:
+        return JsonResponse({"error": "Choose a CSV file to analyze."}, status=400)
+    if not uploaded_file.name.lower().endswith(".csv"):
+        return JsonResponse({"error": "The uploaded file must have a .csv extension."}, status=415)
+    if uploaded_file.size > MAX_BATCH_FILE_BYTES:
+        return JsonResponse({"error": "CSV files must be 1 MB or smaller."}, status=413)
+
+    try:
+        content = uploaded_file.read().decode("utf-8-sig")
+        reader = csv.DictReader(io.StringIO(content, newline=""), strict=True)
+        if not reader.fieldnames:
+            return JsonResponse({"error": "The CSV must include a header row."}, status=400)
+        headers = [header.strip() if header else "" for header in reader.fieldnames]
+        if len(headers) != len(set(headers)):
+            return JsonResponse({"error": "The CSV contains duplicate column names."}, status=400)
+        reader.fieldnames = headers
+        missing = [field for field in BATCH_REQUIRED_FIELDS if field not in headers]
+        if missing:
+            return JsonResponse({
+                "error": "Missing required CSV columns: " + ", ".join(missing) + ".",
+            }, status=400)
+
+        rows = []
+        for row_number, row in enumerate(reader, start=2):
+            if not any(value and value.strip() for value in row.values() if isinstance(value, str)):
+                continue
+            if len(rows) >= MAX_BATCH_ROWS:
+                return JsonResponse({"error": f"CSV files can contain at most {MAX_BATCH_ROWS} transactions."}, status=400)
+            if None in row:
+                rows.append((row_number, None, "This row has more values than the header."))
+                continue
+
+            payload = {field: (row.get(field) or "").strip() for field in BATCH_REQUIRED_FIELDS}
+            row_error = ""
+            for field in ("hour", "step"):
+                value = (row.get(field) or "").strip()
+                if value:
+                    try:
+                        payload[field] = float(value)
+                    except ValueError:
+                        row_error = f"{field} must be a whole number."
+                        break
+            rows.append((row_number, payload, row_error))
+
+        if not rows:
+            return JsonResponse({"error": "The CSV does not contain any transaction rows."}, status=400)
+    except (UnicodeDecodeError, csv.Error):
+        return JsonResponse({"error": "Could not read the CSV. Check its encoding and formatting."}, status=400)
+
+    results = []
+    records = []
+    try:
+        for row_number, payload, row_error in rows:
+            if row_error:
+                results.append({"row": row_number, "error": row_error})
+                continue
+            try:
+                result = analyze(payload)
+            except ValueError as exc:
+                results.append({"row": row_number, "error": str(exc)})
+                continue
+
+            features = result["features"]
+            records.append(TransactionAnalysis(
+                transaction_type=features["tx_type"],
+                amount=Decimal(str(features["amount"])).quantize(Decimal("0.01")),
+                is_fraud=bool(result["is_fraud"]),
+                probability=result["probability"],
+                rule_flagged=result["rule_flagged"],
+                rule_reason=result["rule_reason"],
+            ))
+            results.append({
+                "row": row_number,
+                "type": features["tx_type"],
+                "amount": features["amount"],
+                "is_fraud": result["is_fraud"],
+                "probability": result["probability"],
+                "rule_flagged": result["rule_flagged"],
+                "rule_reason": result["rule_reason"],
+            })
+
+        if records:
+            if request.session.session_key is None:
+                request.session.create()
+            for record in records:
+                record.session_key = request.session.session_key
+            TransactionAnalysis.objects.bulk_create(records)
+    except RuntimeError:
+        logger.exception("RupeeShield batch model inference failed")
+        return JsonResponse({"error": "The prediction model is unavailable."}, status=503)
+    except Exception:
+        logger.exception("RupeeShield batch prediction failed")
+        return JsonResponse({"error": "Batch analysis could not be completed."}, status=500)
+
+    return JsonResponse({
+        "total": len(rows),
+        "analyzed": len(records),
+        "failed": len(rows) - len(records),
+        "results": results,
+    })
 
 
 @require_http_methods(["GET", "DELETE"])
