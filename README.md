@@ -24,4 +24,4 @@ py -3.11 -m venv .venv
 .venv\Scripts\python.exe manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000>. See the [architecture](./docs/ARCHITECTURE.md), [API examples](./docs/API_EXAMPLES.md), and [deployment notes](./docs/DEPLOYMENT_NOTES.md) for details.
+Open <http://127.0.0.1:8000>. See the [architecture](./docs/ARCHITECTURE.md), [API examples](./docs/API_EXAMPLES.md), [batch CSV format](./docs/CSV_FORMAT.md), and [deployment notes](./docs/DEPLOYMENT_NOTES.md) for details.
