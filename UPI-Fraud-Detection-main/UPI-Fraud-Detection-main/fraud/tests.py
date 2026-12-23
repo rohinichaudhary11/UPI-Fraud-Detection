@@ -55,7 +55,9 @@ class BatchPredictionTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("oldbalanceOrg", response.json()["error"])
 
-    def test_batch_uses_the_bundled_model_for_valid_transactions(self):
+    @patch("fraud.views.analyze")
+    def test_batch_returns_model_probability_for_valid_transactions(self, analyze):
+        analyze.side_effect = self.fake_analyze
         response = self.upload(
             self.headers + "TRANSFER,100,500,400,200,300,9\n"
         )
