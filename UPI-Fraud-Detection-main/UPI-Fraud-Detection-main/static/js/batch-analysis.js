@@ -54,12 +54,31 @@
   });
 
   fileInput.addEventListener("change", () => {
-    const file = fileInput.files[0];
-    fileName.textContent = file ? file.name : "Choose a CSV file";
+    setSelectedFile(fileInput.files[0]);
+  });
+
+  function setSelectedFile(file) {
+    fileName.textContent = file ? `${file.name} · ${(file.size / 1024).toFixed(1)} KB` : "Choose or drop a CSV file";
     submitButton.disabled = !file;
     resultsPanel.hidden = true;
     status.textContent = file ? "Ready to validate and analyze this file." : "Only transaction fields are processed; other columns are ignored.";
-  });
+  }
+
+  ["dragenter", "dragover"].forEach((eventName) => panel.addEventListener(eventName, (event) => {
+    if (!event.dataTransfer?.types.includes("Files")) return;
+    event.preventDefault();
+    panel.classList.add("is-dragging");
+  }));
+  ["dragleave", "drop"].forEach((eventName) => panel.addEventListener(eventName, (event) => {
+    event.preventDefault();
+    if (eventName === "drop" && event.dataTransfer?.files.length) {
+      const transfer = new DataTransfer();
+      transfer.items.add(event.dataTransfer.files[0]);
+      fileInput.files = transfer.files;
+      setSelectedFile(fileInput.files[0]);
+    }
+    panel.classList.remove("is-dragging");
+  }));
 
   function addCell(row, value, className) {
     const cell = document.createElement("td");
